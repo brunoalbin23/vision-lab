@@ -1,0 +1,6 @@
+{
+  "mi_modelo.pt": {
+    "name": "Nombre visible en la UI",
+    "description": "Descripción del modelo y sus condiciones de uso."
+  }
+}

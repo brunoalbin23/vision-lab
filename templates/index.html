@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: rgba(255,255,255,0.07);
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --text: #e8e8f0;
+      --text-dim: #6b6b80;
+      --danger: #ff5565;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --transition: 0.2s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 600px; height: 600px;
+      background: rgba(108, 99, 255, 0.06);
+      top: -200px; left: -200px;
+    }
+    body::after {
+      width: 500px; height: 500px;
+      background: rgba(0, 212, 170, 0.05);
+      bottom: -150px; right: -150px;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+      animation: fadeSlideIn 0.5s ease both;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 32px 0 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+    .logo-mark {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Space Mono", monospace;
+      font-size: 14px; font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .logo-text h1 {
+      font-family: "Space Mono", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .logo-text p {
+      font-size: 12px;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    /* ── Grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      gap: 0 40px;
+    }
+    .divider { background: var(--border); }
+
+    .col-header {
+      font-family: "Space Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .col-header::before {
+      content: "";
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .col-right .col-header::before { background: var(--accent2); }
+
+    /* ── Drop Zone ── */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition), opacity var(--transition);
+      position: relative;
+      background: var(--surface);
+    }
+    .dropzone:hover, .dropzone.drag-over {
+      border-color: var(--accent);
+      background: rgba(108, 99, 255, 0.05);
+    }
+    .dropzone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .dropzone-icon {
+      font-size: 32px; margin-bottom: 12px; display: block;
+    }
+    .dropzone p { font-size: 13px; color: var(--text-dim); }
+    .dropzone p strong { color: var(--text); }
+
+    /* ── Video loaded bar ── */
+    .video-loaded-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .video-loaded-bar.visible { display: flex; }
+    .video-loaded-info {
+      flex: 1;
+      min-width: 0;
+      font-family: "Space Mono", monospace;
+      font-size: 11px;
+      color: var(--accent2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-new-video {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-dim);
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: border-color var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+    .btn-new-video:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Video Preview ── */
+    .video-wrap {
+      margin-top: 16px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #000;
+      display: none;
+    }
+    .video-wrap video {
+      width: 100%; display: block; max-height: 240px; object-fit: contain;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin: 24px 0 12px;
+    }
+
+    /* ── Model Cards ── */
+    .model-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .model-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+      user-select: none;
+    }
+    .model-card:hover {
+      border-color: rgba(108, 99, 255, 0.4);
+      background: var(--surface2);
+    }
+    .model-card.selected {
+      border-color: var(--accent);
+      background: rgba(108, 99, 255, 0.08);
+    }
+    .model-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .model-card.selected .model-card-name { color: var(--accent); }
+
+    .model-desc {
+      margin-top: 12px;
+      background: var(--surface2);
+      border-left: 2px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      display: none;
+    }
+    .model-desc.visible { display: block; }
+
+    /* ── Sliders ── */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    .slider-row { display: flex; flex-direction: column; gap: 6px; }
+    .slider-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slider-row-header label {
+      font-family: "Space Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .slider-val {
+      font-family: "Space Mono", monospace;
+      font-size: 12px;
+      color: var(--accent2);
+      font-weight: 700;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--surface2);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      transition: transform var(--transition);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+    /* ── Process Button ── */
+    .btn-process {
+      margin-top: 28px;
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: #fff;
+      font-family: "Space Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+    .btn-process:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-process:not(:disabled):hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    /* ── Output Column ── */
+    .output-placeholder {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 60px 24px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13px;
+      background: var(--surface);
+    }
+    .output-placeholder span { font-size: 36px; display: block; margin-bottom: 12px; }
+
+    /* ── Progress ── */
+    .progress-wrap {
+      display: none;
+      padding: 24px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .progress-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-label span { font-family: "Space Mono", monospace; color: var(--accent2); font-weight: 700; }
+    .progress-track {
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      background-size: 200% 100%;
+      animation: gradientShift 2s linear infinite;
+      transition: width 0.4s ease;
+    }
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* ── Output Video ── */
+    .output-video-wrap {
+      display: none;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #000;
+    }
+    .output-video-wrap video { width: 100%; display: block; max-height: 320px; object-fit: contain; }
+
+    /* ── Output actions (name + download) ── */
+    .output-actions {
+      display: none;
+      margin-top: 16px;
+    }
+    .output-name-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: "Space Mono", monospace;
+      font-size: 12px;
+      outline: none;
+      transition: border-color var(--transition);
+      margin-bottom: 10px;
+    }
+    .output-name-input:focus { border-color: var(--accent); }
+    .output-name-input::placeholder { color: var(--text-dim); }
+
+    .btn-download {
+      width: 100%;
+      padding: 13px;
+      border: 1.5px solid var(--accent2);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--accent2);
+      font-family: "Space Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+    .btn-download:hover {
+      background: var(--accent2);
+      color: #000;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: rgba(255, 85, 101, 0.1);
+      border: 1px solid rgba(255, 85, 101, 0.3);
+      border-radius: var(--radius-sm);
+      color: var(--danger);
+      font-size: 12px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; gap: 40px 0; }
+      .divider { display: none; }
+      header { padding: 24px 0 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="logo-mark">VL</div>
+      <div class="logo-text">
+        <h1>VISION LAB</h1>
+        <p>Computer Vision Inference</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- ── LEFT COLUMN ── -->
+      <div class="col-left">
+        <div class="col-header">Input</div>
+
+        <!-- State A: no video loaded -->
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="videoInput" accept="video/*" />
+          <span class="dropzone-icon">🎬</span>
+          <p><strong>Arrastrá tu video acá</strong> o hacé click</p>
+          <p style="margin-top:4px; font-size:11px;">MP4, AVI, MOV, MKV, WEBM · hasta 500 MB</p>
+        </div>
+
+        <!-- State B: video loaded -->
+        <div class="video-loaded-bar" id="videoLoadedBar">
+          <span class="video-loaded-info" id="fileInfo"></span>
+          <button class="btn-new-video" id="btnNewVideo">+ Nuevo video</button>
+          <input type="file" id="videoInputNew" accept="video/*" style="display:none" />
+        </div>
+
+        <div class="video-wrap" id="inputVideoWrap">
+          <video id="inputVideo" controls></video>
+        </div>
+
+        <div class="section-label">Modelo</div>
+        <div class="model-cards" id="modelCards">
+          {% for m in models %}
+          <div class="model-card" data-file="{{ m.file }}" data-desc="{{ m.description }}">
+            <div class="model-card-name">{{ m.name }}</div>
+          </div>
+          {% endfor %}
+          {% if not models %}
+          <p style="font-size:13px; color:var(--text-dim);">No hay modelos .pt en la carpeta models/</p>
+          {% endif %}
+        </div>
+        <div class="model-desc" id="modelDesc"></div>
+
+        <div class="section-label" style="margin-top:24px;">Parámetros</div>
+        <div class="slider-group">
+          <div class="slider-row">
+            <div class="slider-row-header">
+              <label for="confSlider">Confianza (conf)</label>
+              <span class="slider-val" id="confVal">0.40</span>
+            </div>
+            <input type="range" id="confSlider" min="0.1" max="0.9" step="0.01" value="0.4" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-row-header">
+              <label for="iouSlider">Umbral IOU</label>
+              <span class="slider-val" id="iouVal">0.45</span>
+            </div>
+            <input type="range" id="iouSlider" min="0.1" max="0.9" step="0.01" value="0.45" />
+          </div>
+        </div>
+
+        <button class="btn-process" id="btnProcess" disabled>PROCESAR VIDEO</button>
+      </div>
+
+      <!-- ── DIVIDER ── -->
+      <div class="divider"></div>
+
+      <!-- ── RIGHT COLUMN ── -->
+      <div class="col-right">
+        <div class="col-header">Output</div>
+
+        <div class="output-placeholder" id="outputPlaceholder">
+          <span>🖥️</span>
+          El resultado aparecerá acá
+        </div>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-label">
+            <span id="statusText">Iniciando...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+
+        <div class="output-video-wrap" id="outputVideoWrap">
+          <video id="outputVideo" controls playsinline></video>
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="error-msg" id="ffmpegWarn" style="border-color:rgba(255,180,0,0.3); background:rgba(255,180,0,0.07); color:#ffb800;">
+          ffmpeg no encontrado — el video puede no reproducirse en el browser, pero la descarga funciona.
+          Instalá ffmpeg y agregalo al PATH para habilitar la visualización inline.
+        </div>
+
+        <!-- Nombre + descarga: solo aparecen cuando hay resultado -->
+        <div class="output-actions" id="outputActions">
+          <div class="section-label" style="margin-top:0; margin-bottom:8px;">Nombre del archivo</div>
+          <input
+            type="text"
+            id="outputNameInput"
+            class="output-name-input"
+            placeholder="output_video"
+            maxlength="80"
+          />
+          <button class="btn-download" id="btnDownload">⬇ DESCARGAR RESULTADO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dropzone        = document.getElementById("dropzone");
+    const videoInput      = document.getElementById("videoInput");
+    const videoInputNew   = document.getElementById("videoInputNew");
+    const btnNewVideo     = document.getElementById("btnNewVideo");
+    const videoLoadedBar  = document.getElementById("videoLoadedBar");
+    const fileInfo        = document.getElementById("fileInfo");
+    const inputVideo      = document.getElementById("inputVideo");
+    const inputWrap       = document.getElementById("inputVideoWrap");
+    const modelCards      = document.querySelectorAll(".model-card");
+    const modelDesc       = document.getElementById("modelDesc");
+    const confSlider      = document.getElementById("confSlider");
+    const iouSlider       = document.getElementById("iouSlider");
+    const confVal         = document.getElementById("confVal");
+    const iouVal          = document.getElementById("iouVal");
+    const btnProcess      = document.getElementById("btnProcess");
+    const placeholder     = document.getElementById("outputPlaceholder");
+    const progressWrap    = document.getElementById("progressWrap");
+    const progressBar     = document.getElementById("progressBar");
+    const progressPct     = document.getElementById("progressPct");
+    const statusText      = document.getElementById("statusText");
+    const outputWrap      = document.getElementById("outputVideoWrap");
+    const outputVideo     = document.getElementById("outputVideo");
+    const errorMsg        = document.getElementById("errorMsg");
+    const outputActions   = document.getElementById("outputActions");
+    const outputNameInput = document.getElementById("outputNameInput");
+    const btnDownload     = document.getElementById("btnDownload");
+
+    let selectedFile  = null;
+    let selectedModel = null;
+    let currentJobId  = null;
+    let pollTimer     = null;
+
+    // ── Dropzone drag & drop ──
+    dropzone.addEventListener("dragover",  e => { e.preventDefault(); dropzone.classList.add("drag-over"); });
+    dropzone.addEventListener("dragleave", ()  => dropzone.classList.remove("drag-over"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("drag-over");
+      const f = e.dataTransfer.files[0];
+      if (f) handleFile(f);
+    });
+    videoInput.addEventListener("change", () => {
+      if (videoInput.files[0]) handleFile(videoInput.files[0]);
+    });
+
+    // ── "Nuevo video" button ──
+    btnNewVideo.addEventListener("click", () => videoInputNew.click());
+    videoInputNew.addEventListener("change", () => {
+      if (videoInputNew.files[0]) handleFile(videoInputNew.files[0]);
+    });
+
+    function handleFile(file) {
+      selectedFile = file;
+
+      // Switch from dropzone to compact bar
+      dropzone.style.display = "none";
+      videoLoadedBar.classList.add("visible");
+      fileInfo.textContent = file.name;
+
+      const url = URL.createObjectURL(file);
+      inputVideo.src = url;
+      inputWrap.style.display = "block";
+
+      inputVideo.addEventListener("loadedmetadata", () => {
+        const dur = inputVideo.duration;
+        if (isFinite(dur)) {
+          const m = Math.floor(dur / 60), s = Math.floor(dur % 60);
+          fileInfo.textContent = `${file.name} · ${m}:${s.toString().padStart(2,"0")}`;
+        }
+      }, { once: true });
+
+      checkReady();
+    }
+
+    // ── Model selection ──
+    modelCards.forEach(card => {
+      card.addEventListener("click", () => {
+        modelCards.forEach(c => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedModel = card.dataset.file;
+        const desc = card.dataset.desc;
+        if (desc) {
+          modelDesc.textContent = desc;
+          modelDesc.classList.add("visible");
+        } else {
+          modelDesc.classList.remove("visible");
+        }
+        checkReady();
+      });
+    });
+
+    // ── Sliders ──
+    confSlider.addEventListener("input", () => confVal.textContent = parseFloat(confSlider.value).toFixed(2));
+    iouSlider.addEventListener("input",  () => iouVal.textContent  = parseFloat(iouSlider.value).toFixed(2));
+
+    function checkReady() {
+      btnProcess.disabled = !(selectedFile && selectedModel);
+    }
+
+    // ── Process ──
+    btnProcess.addEventListener("click", async () => {
+      if (!selectedFile || !selectedModel) return;
+      clearPoll();
+      resetOutput();
+
+      placeholder.style.display = "none";
+      progressWrap.style.display = "block";
+      btnProcess.disabled = true;
+
+      // Default output name based on current video filename
+      const baseName = selectedFile.name.replace(/\.[^.]+$/, "");
+      outputNameInput.value = `output_${baseName}`;
+
+      const fd = new FormData();
+      fd.append("video", selectedFile);
+      fd.append("model", selectedModel);
+      fd.append("conf",  confSlider.value);
+      fd.append("iou",   iouSlider.value);
+
+      try {
+        const res  = await fetch("/api/process", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Error al iniciar el procesamiento");
+        currentJobId = data.job_id;
+        pollStatus();
+      } catch (err) {
+        showError(err.message);
+        btnProcess.disabled = false;
+      }
+    });
+
+    function pollStatus() {
+      pollTimer = setInterval(async () => {
+        try {
+          const res  = await fetch(`/api/status/${currentJobId}`);
+          const data = await res.json();
+
+          const pct = data.progress || 0;
+          progressBar.style.width = pct + "%";
+          progressPct.textContent = pct + "%";
+
+          const labels = {
+            queued:      "En cola...",
+            loading:     "Cargando modelo...",
+            processing:  `Procesando... ${pct}%`,
+            converting:  "Convirtiendo a H.264...",
+            done:        "Finalizando...",
+          };
+          statusText.textContent = labels[data.status] || data.status;
+
+          if (data.status === "done") {
+            clearPoll();
+            showOutput(data.ffmpeg_ok);
+          } else if (data.status === "error") {
+            clearPoll();
+            showError(data.error || "Error en el procesamiento");
+            btnProcess.disabled = false;
+          }
+        } catch {
+          // network hiccup — keep polling
+        }
+      }, 800);
+    }
+
+    function showOutput(ffmpegOk) {
+      progressWrap.style.display = "none";
+      outputWrap.style.display = "block";
+      outputVideo.src = `/api/output/${currentJobId}?t=${Date.now()}`;
+      outputVideo.load();
+      outputActions.style.display = "block";
+      btnProcess.disabled = false;
+      if (ffmpegOk === false) {
+        document.getElementById("ffmpegWarn").style.display = "block";
+      }
+    }
+
+    function showError(msg) {
+      progressWrap.style.display = "none";
+      placeholder.style.display = "block";
+      errorMsg.textContent = "Error: " + msg;
+      errorMsg.style.display = "block";
+    }
+
+    function resetOutput() {
+      progressBar.style.width = "0%";
+      progressPct.textContent = "0%";
+      statusText.textContent  = "Iniciando...";
+      outputWrap.style.display    = "none";
+      errorMsg.style.display      = "none";
+      document.getElementById("ffmpegWarn").style.display = "none";
+      outputActions.style.display = "none";
+      outputVideo.src = "";
+    }
+
+    function clearPoll() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    }
+
+    btnDownload.addEventListener("click", () => {
+      if (!currentJobId) return;
+      const name = outputNameInput.value.trim() || "output";
+      window.location.href = `/api/download/${currentJobId}?name=${encodeURIComponent(name)}`;
+    });
+  </script>
+</body>
+</html>
