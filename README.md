@@ -18,7 +18,7 @@ winget install ffmpeg
 
 Después de instalarlo, abrí una terminal nueva para que tome el PATH actualizado.
 
-## Instalación
+### Instalación
 
 ```bash
 pip install -r requirements.txt
@@ -26,16 +26,9 @@ pip install -r requirements.txt
 
 ## Uso
 
-```bash
-python app.py
-```
+### Agregar modelos
 
-Abrí el browser en `http://localhost:5000`.
-
-
-## Agregar modelos
-
-1. Copiá el archivo `.pt` a la carpeta `models/`
+1. Agrega el modelo (archivo `.pt`) a la carpeta `models/`
 2. Opcionalmente, registralo en `models/models.json` para darle nombre y descripción:
 
 ```json
@@ -48,6 +41,14 @@ Abrí el browser en `http://localhost:5000`.
 ```
 
 Si el archivo `.pt` no está en el JSON, la UI usa el nombre del archivo como fallback.
+
+### Ejecutar
+
+```bash
+python app.py
+```
+
+Abrí el browser en `http://localhost:5000`.
 
 ## Parámetros de inferencia
 
